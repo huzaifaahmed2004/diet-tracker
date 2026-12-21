@@ -1,0 +1,59 @@
+@import "tailwindcss";
+
+/*
+  Dark theme. Everything that should follow the user's chosen colour uses --accent.
+  --accent and --accent-fg are overwritten at runtime by applyAccent() (src/lib/theme.ts).
+*/
+:root {
+  color-scheme: dark;
+
+  --bg: #0b0b0f;
+  --surface: #16161d;
+  --surface-2: #1e1e27;
+  --border: #26262f;
+  --fg: #ededf2;
+  --muted: #8a8a99;
+
+  --accent: #22c55e;
+  --accent-fg: #0b0b0f;
+
+  /* Fixed status colours: they keep their meaning whatever the accent is */
+  --success: #22c55e;
+  --warning: #f59e0b;
+  --danger: #ef4444;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--border);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+
+  --color-accent: var(--accent);
+  --color-accent-fg: var(--accent-fg);
+  --color-accent-soft: color-mix(in oklab, var(--accent) 16%, transparent);
+  --color-accent-strong: color-mix(in oklab, var(--accent) 80%, white);
+
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+}
+
+html {
+  background: var(--bg);
+}
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  -webkit-tap-highlight-color: transparent;
+}
+
+::selection {
+  background: color-mix(in oklab, var(--accent) 40%, transparent);
+}
