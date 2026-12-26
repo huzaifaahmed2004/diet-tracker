@@ -44,5 +44,7 @@ export function errorResponse(err: unknown): Response {
   unstable_rethrow(err);
   if (err instanceof HttpError) return Response.json({ error: err.message }, { status: err.status });
   console.error(err);
-  return Response.json({ error: "Something went wrong on the server." }, { status: 500 });
+  // Show the real cause (the API routes are locked to your own account, so this only reaches you).
+  const detail = err instanceof Error ? err.message.slice(0, 300) : String(err).slice(0, 300);
+  return Response.json({ error: `Server error: ${detail}` }, { status: 500 });
 }
