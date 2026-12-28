@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Bell, BellOff, Send } from "lucide-react";
 import { disablePush, enablePush, pushSupport, thisDeviceFid, type PushSupport } from "@/lib/push-client";
 import { useAuth, useUserDoc } from "./providers";
+import { authedFetch } from "@/lib/api-client";
 import { Button } from "./ui";
 
 const SUPPORT_TEXT: Record<Exclude<PushSupport, "ok">, string> = {
@@ -65,7 +66,7 @@ export function ReminderSettings() {
   const sendTest = () =>
     run("test", async () => {
       if (!user) throw new Error("Not signed in.");
-      const res = await fetch("/api/push-test", { method: "POST", headers: { Authorization: `Bearer ${await user.getIdToken()}` } });
+      const res = await authedFetch(user, "/api/push-test", { method: "POST" });
       const body = (await res.json().catch(() => ({}))) as { sent?: number; error?: string };
       if (!res.ok) throw new Error(body.error ?? `Request failed (${res.status}).`);
       return `Test sent to ${body.sent} device${body.sent === 1 ? "" : "s"}. It should appear in a few seconds.`;

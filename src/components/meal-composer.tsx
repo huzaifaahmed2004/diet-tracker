@@ -5,6 +5,8 @@ import { Bookmark, Camera, Loader2, Plus, Sparkles, X } from "lucide-react";
 import { MEAL_TYPES, defaultMealType, type MealImage, type MealType, type ParseMealResponse, type SavedFood } from "@/lib/meals";
 import { imageSrc, prepareMealPhoto } from "@/lib/image";
 import { useAuth } from "./providers";
+import { authedFetch } from "@/lib/api-client";
+import type { User } from "firebase/auth";
 import { useSavedFoods } from "./use-meals";
 import { Button, cn } from "./ui";
 
@@ -31,10 +33,10 @@ export interface MealDraft extends ParseMealResponse {
 }
 
 /** Calls the server route; throws an Error with a readable message on failure. */
-export async function requestParse(getToken: () => Promise<string>, text: string, image?: MealImage): Promise<ParseMealResponse> {
-  const res = await fetch("/api/parse-meal", {
+export async function requestParse(user: User, text: string, image?: MealImage): Promise<ParseMealResponse> {
+  const res = await authedFetch(user, "/api/parse-meal", {
     method: "POST",
-    headers: { "Content-Type": "application/json", Authorization: `Bearer ${await getToken()}` },
+    headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ text, image }),
   });
   const body = (await res.json().catch(() => ({}))) as Partial<ParseMealResponse> & { error?: string };
@@ -79,7 +81,7 @@ export function MealComposer({ onParsed, title = "Log a meal" }: { onParsed: (dr
     setBusy(true);
     setError(null);
     try {
-      const result = await requestParse(() => user.getIdToken(), t, photo ?? undefined);
+      const result = await requestParse(user, t, photo ?? undefined);
       onParsed({ ...result, rawText: t || "Photo of meal", mealType, image: photo ?? undefined });
       setText("");
       setPhoto(null);

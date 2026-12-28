@@ -7,6 +7,7 @@ import { defaultMealType, sumItems, type Meal, type MealItem } from "@/lib/meals
 import type { Targets } from "@/lib/types";
 import type { MealDraft } from "./meal-composer";
 import { useAuth } from "./providers";
+import { authedFetch } from "@/lib/api-client";
 import { useSavedFoods } from "./use-meals";
 import { Button, Card, CardTitle } from "./ui";
 
@@ -40,9 +41,9 @@ export function GapCard({ targets, meals, onPick }: { targets: Targets; meals: M
     setBusy(true);
     setError(null);
     try {
-      const res = await fetch("/api/suggest", {
+      const res = await authedFetch(user, "/api/suggest", {
         method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${await user.getIdToken()}` },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           remainingKcal: kcalLeft,
           remainingProteinG: proteinLeft,

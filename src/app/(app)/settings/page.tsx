@@ -9,6 +9,7 @@ import { SavedFoodsManager } from "@/components/saved-foods-manager";
 import { ReminderSettings } from "@/components/reminder-settings";
 import { Button, Card, CardTitle } from "@/components/ui";
 import { saveProfile } from "@/lib/user-data";
+import { authedFetch } from "@/lib/api-client";
 
 function ServerCheck() {
   const { user } = useAuth();
@@ -18,8 +19,7 @@ function ServerCheck() {
     if (!user) return;
     setState({ status: "checking" });
     try {
-      const token = await user.getIdToken();
-      const res = await fetch("/api/me", { headers: { Authorization: `Bearer ${token}` } });
+      const res = await authedFetch(user, "/api/me");
       const body = (await res.json()) as { email?: string; error?: string };
       if (!res.ok) setState({ status: "error", message: body.error ?? `Error ${res.status}` });
       else setState({ status: "ok", message: `Server verified you as ${body.email}.` });

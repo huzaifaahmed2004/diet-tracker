@@ -86,7 +86,7 @@ export function MealReview({
     setBusy("reanalyzing");
     setError(null);
     try {
-      const res = await requestParse(() => user.getIdToken(), text, draft.image);
+      const res = await requestParse(user, text, draft.image);
       setItems(res.items.map(toEdit));
       setQuestion(res.question);
     } catch (err) {

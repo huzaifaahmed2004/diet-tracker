@@ -25,10 +25,15 @@ export async function requireUser(request: Request): Promise<{ uid: string; emai
   try {
     decoded = await adminAuth().verifyIdToken(token);
   } catch (err) {
-    if (err instanceof Error && err.message.startsWith("Firebase Admin is not configured")) {
-      throw new HttpError(500, err.message);
+    const code = (err as { code?: string }).code ?? "";
+    const msg = err instanceof Error ? err.message : String(err);
+    if (msg.startsWith("Firebase Admin is not configured")) throw new HttpError(500, msg);
+    console.error("verifyIdToken failed", code, msg);
+    if (code === "auth/id-token-expired" || code === "auth/id-token-revoked") {
+      throw new HttpError(401, "Session expired. Sign in again.");
     }
-    throw new HttpError(401, "Session expired. Sign in again.");
+    // Anything else is a server setup problem (wrong project ID, bad key, network); say what it is.
+    throw new HttpError(401, `Login check failed (${code || "unknown"}): ${msg.slice(0, 200)}`);
   }
 
   const email = decoded.email ?? null;
