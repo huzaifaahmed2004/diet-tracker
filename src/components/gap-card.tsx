@@ -8,6 +8,7 @@ import type { Targets } from "@/lib/types";
 import type { MealDraft } from "./meal-composer";
 import { useAuth } from "./providers";
 import { authedFetch } from "@/lib/api-client";
+import { SPECIAL_PERSON, isSpecial } from "@/lib/special";
 import { useSavedFoods } from "./use-meals";
 import { Button, Card, CardTitle } from "./ui";
 
@@ -68,6 +69,7 @@ export function GapCard({ targets, meals, onPick }: { targets: Targets; meals: M
         </span>
       </CardTitle>
       <p className="text-sm">
+        {isSpecial(user?.uid) && <>{SPECIAL_PERSON.name}, please eat a little more today ❤️ </>}
         You&apos;re <span className="font-semibold tabular-nums">{kcalLeft.toLocaleString()} kcal</span>
         {proteinLeft >= 10 && (
           <>

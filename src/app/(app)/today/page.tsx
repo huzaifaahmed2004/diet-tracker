@@ -1,6 +1,7 @@
 "use client";
 
-import { useUserDoc } from "@/components/providers";
+import { useAuth, useUserDoc } from "@/components/providers";
+import { SPECIAL_PERSON, isSpecial } from "@/lib/special";
 import { Card, CardTitle } from "@/components/ui";
 import { MacroBar, ProgressRing } from "@/components/progress-ring";
 import { useRef, useState } from "react";
@@ -8,13 +9,16 @@ import { MealLogger, type MealLoggerHandle } from "@/components/meal-logger";
 import { GAP_CARD_FROM_HOUR, GAP_MIN_KCAL, GapCard } from "@/components/gap-card";
 import { MealList } from "@/components/meal-list";
 import { WeightLog } from "@/components/weight-log";
+import { Celebration } from "@/components/celebration";
 import { useMealsForDate, useTodayKey } from "@/components/use-meals";
 import { greeting, prettyDate } from "@/lib/dates";
 import { sumItems } from "@/lib/meals";
 import { GOALS } from "@/lib/targets";
 
 export default function TodayPage() {
+  const { user } = useAuth();
   const { data } = useUserDoc();
+  const special = isSpecial(user?.uid);
   const date = useTodayKey();
   const { meals, error: mealsError } = useMealsForDate(date);
   const logger = useRef<MealLoggerHandle>(null);
@@ -36,7 +40,15 @@ export default function TodayPage() {
         <p className="text-sm text-muted">{prettyDate()}</p>
         <h1 className="text-2xl font-semibold tracking-tight md:text-3xl">
           {greeting()}
-          {profile.name ? `, ${profile.name}` : ""}
+          {special ? (
+            <>
+              , {SPECIAL_PERSON.name} <span className="text-[#ec4899]" aria-hidden>❤</span>
+            </>
+          ) : profile.name ? (
+            `, ${profile.name}`
+          ) : (
+            ""
+          )}
         </h1>
       </header>
 
@@ -120,6 +132,8 @@ export default function TodayPage() {
           . Protein target is {targets.proteinG}g a day.
         </p>
       </Card>
+
+      {special && <Celebration day={date} reached={eaten.kcal >= targets.kcal} />}
 
       {/* Room for the fixed meal bar on phones */}
       <div className="h-40 md:hidden" aria-hidden />

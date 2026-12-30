@@ -5,13 +5,14 @@ import { Check } from "lucide-react";
 import { ACCENT_PRESETS, DEFAULT_ACCENT, applyAccent, isHexColor } from "@/lib/theme";
 import { saveAccent } from "@/lib/user-data";
 import { useAuth, useUserDoc } from "./providers";
+import { SPECIAL_ACCENT, isSpecial } from "@/lib/special";
 import { cn } from "./ui";
 
 export function AccentPicker() {
   const { user } = useAuth();
   const { data } = useUserDoc();
   const saved = data?.settings?.accent;
-  const current = isHexColor(saved) ? saved : DEFAULT_ACCENT;
+  const current = isHexColor(saved) ? saved : isSpecial(user?.uid) ? SPECIAL_ACCENT : DEFAULT_ACCENT;
   const [error, setError] = useState<string | null>(null);
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 

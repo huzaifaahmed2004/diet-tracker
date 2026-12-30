@@ -6,6 +6,22 @@ import { getFirestore, type Firestore } from "firebase-admin/firestore";
 
 let cachedApp: App | undefined;
 
+/**
+ * The service-account key, from FIREBASE_ADMIN_PRIVATE_KEY_BASE64 (safest on Vercel: one line, no quotes)
+ * or FIREBASE_ADMIN_PRIVATE_KEY (one line with literal "\n", or real line breaks, quoted or not).
+ */
+function readPrivateKey(): string | undefined {
+  const b64 = process.env.FIREBASE_ADMIN_PRIVATE_KEY_BASE64?.trim();
+  if (b64) return Buffer.from(b64, "base64").toString("utf8").trim() + "\n";
+  const raw = process.env.FIREBASE_ADMIN_PRIVATE_KEY;
+  if (!raw) return undefined;
+  return raw
+    .trim()
+    .replace(/^["']|["']$/g, "")
+    .replace(/\\+n/g, "\n") // literal \n (or \\n) → newline
+    .replace(/\r/g, "");
+}
+
 function getAdminApp(): App {
   if (cachedApp) return cachedApp;
   if (getApps().length) {
@@ -15,15 +31,11 @@ function getAdminApp(): App {
 
   const projectId = process.env.FIREBASE_ADMIN_PROJECT_ID;
   const clientEmail = process.env.FIREBASE_ADMIN_CLIENT_EMAIL;
-  // Env vars store the key on one line with literal "\n"; turn those back into newlines.
-  // Also strip surrounding quotes, in case they were pasted into Vercel along with the value.
-  const privateKey = process.env.FIREBASE_ADMIN_PRIVATE_KEY?.trim()
-    .replace(/^["']|["']$/g, "")
-    .replace(/\\n/g, "\n");
+  const privateKey = readPrivateKey();
 
   if (!projectId || !clientEmail || !privateKey) {
     throw new Error(
-      "Firebase Admin is not configured. Set FIREBASE_ADMIN_PROJECT_ID, FIREBASE_ADMIN_CLIENT_EMAIL and FIREBASE_ADMIN_PRIVATE_KEY.",
+      "Firebase Admin is not configured. Set FIREBASE_ADMIN_PROJECT_ID, FIREBASE_ADMIN_CLIENT_EMAIL and FIREBASE_ADMIN_PRIVATE_KEY_BASE64 (or FIREBASE_ADMIN_PRIVATE_KEY).",
     );
   }
 

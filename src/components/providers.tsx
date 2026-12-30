@@ -12,6 +12,7 @@ import { doc, onSnapshot } from "firebase/firestore";
 import { firebaseAuth, firestore, googleProvider } from "@/lib/firebase";
 import { isEmailAllowed, parseEmailList } from "@/lib/allowlist";
 import { applyAccent, isHexColor } from "@/lib/theme";
+import { SPECIAL_ACCENT, isSpecial } from "@/lib/special";
 import type { UserDoc } from "@/lib/types";
 
 const ALLOWED_EMAILS = parseEmailList(process.env.NEXT_PUBLIC_ALLOWED_EMAILS);
@@ -98,7 +99,8 @@ export function Providers({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (isHexColor(accent)) applyAccent(accent);
-  }, [accent]);
+    else if (current && isSpecial(current.uid)) applyAccent(SPECIAL_ACCENT);
+  }, [accent, current]);
 
   const authValue = useMemo<AuthContextValue>(
     () => ({ user, loading: authLoading, error: authError, signIn, signOut }),

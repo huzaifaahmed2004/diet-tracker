@@ -5,6 +5,7 @@ import { buildNudge } from "@/lib/nudge";
 import { sendToUser } from "@/lib/push-server";
 import { dateInZone, loadMealsForDate, loadSavedFoods } from "@/lib/server-data";
 import type { UserDoc } from "@/lib/types";
+import { isSpecial } from "@/lib/special";
 
 /**
  * GET /api/cron/evening-nudge, run by Vercel Cron (see vercel.json; 15:00 UTC = 8 pm in Pakistan).
@@ -36,6 +37,7 @@ export async function GET(request: Request) {
           eaten: sumItems(meals.map((m) => m.totals)),
           mealsLogged: meals.length,
           savedFoods: await loadSavedFoods(uid),
+          loving: isSpecial(uid) ? { day: today } : undefined,
         });
         if (!nudge) {
           results.push({ uid, status: "on target, nothing sent" });
